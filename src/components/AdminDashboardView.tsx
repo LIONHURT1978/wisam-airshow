@@ -83,6 +83,7 @@ export function AdminDashboardView({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
 
   // Aircraft form
   const [form, setForm] = useState(EMPTY_AIRCRAFT_FORM);
@@ -132,6 +133,31 @@ export function AdminDashboardView({
   const showToast = (msg: string) => {
     setErrorMsg('');
     setNotice(msg);
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (loginBusy) return;
+    setLoginBusy(true);
+    setErrorMsg('');
+    setNotice('');
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      const detail = err instanceof Error ? err.message : String(err);
+      const friendly = code === 'auth/unauthorized-domain'
+        ? (lang === 'ar' ? 'نطاق الموقع غير معتمد في Firebase. أضف wisam-airshow.onrender.com إلى Authentication > Settings > Authorized domains.' : 'This website domain is not authorized in Firebase. Add wisam-airshow.onrender.com under Authentication > Settings > Authorized domains.')
+        : code === 'auth/popup-blocked'
+          ? (lang === 'ar' ? 'المتصفح منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.' : 'The browser blocked the sign-in popup. Allow popups for this site and try again.')
+          : code === 'auth/operation-not-allowed'
+            ? (lang === 'ar' ? 'تسجيل الدخول بواسطة Google غير مفعّل في Firebase Authentication.' : 'Google sign-in is not enabled in Firebase Authentication.')
+            : code === 'auth/popup-closed-by-user'
+              ? (lang === 'ar' ? 'أُغلقت نافذة تسجيل الدخول قبل إكمال العملية.' : 'The sign-in popup was closed before completing sign-in.')
+              : `${code ? `${code}: ` : ''}${detail}`;
+      setErrorMsg(friendly);
+    } finally {
+      setLoginBusy(false);
+    }
   };
 
   const handleSaveAircraft = async (e: React.FormEvent) => {
@@ -418,10 +444,12 @@ export function AdminDashboardView({
           {!user ? (
             <button
               type="button"
-              onClick={() => void signInWithGoogle()}
-              className="px-5 py-2.5 text-sm font-semibold bg-slate-100 text-[#050914] hover:bg-white cursor-pointer"
+              onClick={() => void handleGoogleSignIn()}
+              disabled={loginBusy}
+              aria-busy={loginBusy}
+              className="px-5 py-2.5 text-sm font-semibold bg-slate-100 text-[#050914] hover:bg-white cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              {t.signInGoogle}
+              {loginBusy ? (lang === 'ar' ? 'جارٍ الاتصال...' : 'Connecting...') : t.signInGoogle}
             </button>
           ) : (
             <div className="flex items-center gap-3 text-xs text-slate-300">
