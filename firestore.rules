@@ -1,0 +1,454 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Primitives ----------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'wisamfeed@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isValidStringList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function isValidAircraft(data) {
+      return data.keys().hasAll([
+        'id', 'domain', 'category', 'nameEn', 'nameAr',
+        'manufacturerName', 'countryCode', 'firstFlightYear',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'accessionNumber', 'domain', 'category', 'nameEn', 'nameAr',
+        'manufacturerId', 'manufacturerName', 'countryCode', 'countryEn', 'countryAr',
+        'firstFlightYear', 'productionStartYear', 'inServiceDate', 'productionEnd',
+        'numberBuilt', 'generation', 'engineType', 'engineName', 'crew', 'passengers',
+        'lengthM', 'heightM', 'wingspanM', 'emptyWeightKg', 'maxTakeoffWeightKg',
+        'maxSpeedKmh', 'cruiseSpeedKmh', 'rangeKm', 'serviceCeilingM',
+        'silhouetteType', 'imageUrl', 'imageCredit',
+        'summaryEn', 'summaryAr', 'historyEn', 'historyAr',
+        'variants', 'operators', 'sourceRef', 'sourceUrl',
+        'status', 'lastUpdated', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.domain in ['civil', 'military', 'experimental'] &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+      data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 160 &&
+      data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 160 &&
+      data.manufacturerName is string && data.manufacturerName.size() >= 1 && data.manufacturerName.size() <= 120 &&
+      data.countryCode is string && data.countryCode.size() >= 1 && data.countryCode.size() <= 10 &&
+      data.firstFlightYear is number && data.firstFlightYear >= 1800 && data.firstFlightYear <= 2035 &&
+      data.status in ['published', 'draft', 'archived'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'accessionNumber', 40) &&
+      isValidOptionalString(data, 'manufacturerId', 80) &&
+      isValidOptionalString(data, 'countryEn', 80) &&
+      isValidOptionalString(data, 'countryAr', 80) &&
+      isValidOptionalNumber(data, 'productionStartYear') &&
+      isValidOptionalString(data, 'inServiceDate', 40) &&
+      isValidOptionalString(data, 'productionEnd', 40) &&
+      isValidOptionalString(data, 'numberBuilt', 60) &&
+      isValidOptionalString(data, 'generation', 60) &&
+      isValidOptionalString(data, 'engineType', 80) &&
+      isValidOptionalString(data, 'engineName', 180) &&
+      isValidOptionalString(data, 'crew', 60) &&
+      isValidOptionalString(data, 'passengers', 60) &&
+      isValidOptionalNumber(data, 'lengthM') &&
+      isValidOptionalNumber(data, 'heightM') &&
+      isValidOptionalNumber(data, 'wingspanM') &&
+      isValidOptionalNumber(data, 'emptyWeightKg') &&
+      isValidOptionalNumber(data, 'maxTakeoffWeightKg') &&
+      isValidOptionalNumber(data, 'maxSpeedKmh') &&
+      isValidOptionalNumber(data, 'cruiseSpeedKmh') &&
+      isValidOptionalNumber(data, 'rangeKm') &&
+      isValidOptionalNumber(data, 'serviceCeilingM') &&
+      isValidOptionalString(data, 'silhouetteType', 40) &&
+      isValidOptionalString(data, 'imageUrl', 400) &&
+      isValidOptionalString(data, 'imageCredit', 180) &&
+      isValidOptionalString(data, 'summaryEn', 1500) &&
+      isValidOptionalString(data, 'summaryAr', 1500) &&
+      isValidOptionalString(data, 'historyEn', 3000) &&
+      isValidOptionalString(data, 'historyAr', 3000) &&
+      isValidStringList(data, 'variants', 20) &&
+      isValidStringList(data, 'operators', 30) &&
+      isValidOptionalString(data, 'sourceRef', 240) &&
+      isValidOptionalString(data, 'sourceUrl', 400) &&
+      isValidOptionalString(data, 'lastUpdated', 40) &&
+      isValidOptionalString(data, 'createdBy', 128);
+    }
+
+    function isValidManufacturer(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'sector', 'countryCode', 'foundedYear', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'name', 'nameAr', 'sector', 'countryCode', 'countryEn', 'countryAr',
+        'foundedYear', 'founders', 'headquarters', 'descriptionEn', 'descriptionAr',
+        'notableAircraft', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+      data.sector in ['civil', 'military', 'both'] &&
+      data.countryCode is string && data.countryCode.size() >= 1 && data.countryCode.size() <= 10 &&
+      data.foundedYear is number && data.foundedYear >= 1880 && data.foundedYear <= 2035 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'nameAr', 140) &&
+      isValidOptionalString(data, 'countryEn', 80) &&
+      isValidOptionalString(data, 'countryAr', 80) &&
+      isValidOptionalString(data, 'founders', 240) &&
+      isValidOptionalString(data, 'headquarters', 180) &&
+      isValidOptionalString(data, 'descriptionEn', 2000) &&
+      isValidOptionalString(data, 'descriptionAr', 2000) &&
+      isValidStringList(data, 'notableAircraft', 25);
+    }
+
+    function isValidCountry(data) {
+      return data.keys().hasAll(['id', 'code', 'nameEn', 'nameAr', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'id', 'code', 'nameEn', 'nameAr', 'regionEn', 'regionAr',
+        'aviationHistoryEn', 'aviationHistoryAr', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.code is string && data.code.size() >= 1 && data.code.size() <= 10 &&
+      data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 100 &&
+      data.nameAr is string && data.nameAr.size() >= 1 && data.nameAr.size() <= 100 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'regionEn', 80) &&
+      isValidOptionalString(data, 'regionAr', 80) &&
+      isValidOptionalString(data, 'aviationHistoryEn', 2000) &&
+      isValidOptionalString(data, 'aviationHistoryAr', 2000);
+    }
+
+    function isValidHistoricalEvent(data) {
+      return data.keys().hasAll(['id', 'year', 'eraId', 'titleEn', 'titleAr', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'id', 'year', 'eraId', 'titleEn', 'titleAr', 'descriptionEn', 'descriptionAr',
+        'pioneers', 'countryEn', 'countryAr', 'sourceRef', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.year is number && data.year >= 800 && data.year <= 2035 &&
+      data.eraId is string && data.eraId.size() >= 1 && data.eraId.size() <= 60 &&
+      data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180 &&
+      data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 180 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'descriptionEn', 2000) &&
+      isValidOptionalString(data, 'descriptionAr', 2000) &&
+      isValidOptionalString(data, 'pioneers', 200) &&
+      isValidOptionalString(data, 'countryEn', 80) &&
+      isValidOptionalString(data, 'countryAr', 80) &&
+      isValidOptionalString(data, 'sourceRef', 200);
+    }
+
+    function isValidEngineeringDiagram(data) {
+      return data.keys().hasAll(['id', 'plateCode', 'category', 'titleEn', 'titleAr', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'id', 'plateCode', 'category', 'titleEn', 'titleAr', 'descriptionEn', 'descriptionAr',
+        'diagramType', 'sourceRef', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.plateCode is string && data.plateCode.size() >= 1 && data.plateCode.size() <= 40 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+      data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180 &&
+      data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 180 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'descriptionEn', 2000) &&
+      isValidOptionalString(data, 'descriptionAr', 2000) &&
+      isValidOptionalString(data, 'diagramType', 40) &&
+      isValidOptionalString(data, 'sourceRef', 200);
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll(['id', 'mediaType', 'titleEn', 'titleAr', 'url', 'license', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'id', 'mediaType', 'category', 'titleEn', 'titleAr', 'url', 'credit', 'license',
+        'year', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.mediaType in ['photo', 'video', 'blueprint'] &&
+      data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180 &&
+      data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 180 &&
+      data.url is string && data.url.size() >= 1 && data.url.size() <= 400 &&
+      data.license is string && data.license.size() >= 1 && data.license.size() <= 140 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'category', 80) &&
+      isValidOptionalString(data, 'credit', 200) &&
+      isValidOptionalNumber(data, 'year');
+    }
+
+    function isValidReference(data) {
+      return data.keys().hasAll(['id', 'name', 'organization', 'url', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'id', 'name', 'organization', 'url', 'notesEn', 'notesAr', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+      data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 160 &&
+      data.url is string && data.url.size() >= 1 && data.url.size() <= 400 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'notesEn', 600) &&
+      isValidOptionalString(data, 'notesAr', 600);
+    }
+
+    function isValidTranslation(data) {
+      return data.keys().hasAll(['id', 'key', 'valueAr', 'valueEn', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['id', 'key', 'valueAr', 'valueEn', 'status', 'createdAt', 'updatedAt']) &&
+      isValidId(data.id) &&
+      data.key is string && data.key.size() >= 1 && data.key.size() <= 120 &&
+      data.valueAr is string && data.valueAr.size() <= 600 &&
+      data.valueEn is string && data.valueEn.size() <= 600 &&
+      data.status in ['published', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+        'id', 'entityType', 'title', 'notes', 'authorId', 'reviewStatus', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'entityType', 'title', 'notes', 'sourceUrl', 'authorId', 'authorName',
+        'reviewStatus', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.entityType in ['aircraft', 'manufacturer', 'event', 'correction'] &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+      data.notes is string && data.notes.size() >= 5 && data.notes.size() <= 2000 &&
+      data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+      data.reviewStatus in ['pending', 'approved', 'rejected'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      isValidOptionalString(data, 'sourceUrl', 400) &&
+      isValidOptionalString(data, 'authorName', 120);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+      data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.role in ['member', 'editor', 'admin'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'grantedAt']) &&
+      data.keys().hasOnly(['uid', 'grantedAt']) &&
+      data.uid == adminId &&
+      data.grantedAt is timestamp;
+    }
+
+    // ---------- Public Encyclopedia Catalog Collections ----------
+    match /aircraft/{aircraftId} {
+      allow get: if isValidId(aircraftId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(aircraftId) && isValidAircraft(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(aircraftId) && isValidAircraft(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(aircraftId) && isAdmin();
+    }
+
+    match /manufacturers/{manufacturerId} {
+      allow get: if isValidId(manufacturerId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(manufacturerId) && isValidManufacturer(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(manufacturerId) && isValidManufacturer(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(manufacturerId) && isAdmin();
+    }
+
+    match /countries/{countryId} {
+      allow get: if isValidId(countryId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(countryId) && isValidCountry(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(countryId) && isValidCountry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(countryId) && isAdmin();
+    }
+
+    match /historicalEvents/{eventId} {
+      allow get: if isValidId(eventId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(eventId) && isValidHistoricalEvent(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(eventId) && isValidHistoricalEvent(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(eventId) && isAdmin();
+    }
+
+    match /engineeringDiagrams/{diagramId} {
+      allow get: if isValidId(diagramId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(diagramId) && isValidEngineeringDiagram(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(diagramId) && isValidEngineeringDiagram(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(diagramId) && isAdmin();
+    }
+
+    match /mediaItems/{mediaId} {
+      allow get: if isValidId(mediaId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(mediaId) && isValidMediaItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(mediaId) && isValidMediaItem(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(mediaId) && isAdmin();
+    }
+
+    match /references/{referenceId} {
+      allow get: if isValidId(referenceId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(referenceId) && isValidReference(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(referenceId) && isValidReference(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(referenceId) && isAdmin();
+    }
+
+    match /translations/{translationId} {
+      allow get: if isValidId(translationId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerified() && isValidId(translationId) && isValidTranslation(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(translationId) && isValidTranslation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(translationId) && isAdmin();
+    }
+
+    // ---------- Contributor Review Queue ----------
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(submissionId) && isValidSubmission(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().reviewStatus == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(submissionId) && isValidSubmission(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['reviewStatus', 'updatedAt'])) ||
+          (existing().reviewStatus == 'pending' && existing().authorId == request.auth.uid &&
+            incoming().reviewStatus == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'sourceUrl', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(submissionId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // ---------- Users & RBAC ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().role == 'member' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner(userId) && incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(userId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isVerified() && isValidId(adminId) && isAdmin() &&
+        isValidAdminRecord(incoming(), adminId) && incoming().grantedAt == request.time;
+      allow delete: if isVerified() && isValidId(adminId) && isAdmin();
+    }
+  }
+}

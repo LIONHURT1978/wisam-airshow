@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "Aircraft": {
+      "title": "Aircraft",
+      "description": "Documented civil or military aircraft entry in the museum encyclopedia.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accessionNumber": { "type": "string", "maxLength": 40 },
+        "domain": { "type": "string", "enum": ["civil", "military", "experimental"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "manufacturerId": { "type": "string", "maxLength": 80 },
+        "manufacturerName": { "type": "string", "maxLength": 120 },
+        "countryCode": { "type": "string", "maxLength": 10 },
+        "countryEn": { "type": "string", "maxLength": 80 },
+        "countryAr": { "type": "string", "maxLength": 80 },
+        "firstFlightYear": { "type": "number" },
+        "productionStartYear": { "type": "number" },
+        "inServiceDate": { "type": "string", "maxLength": 40 },
+        "productionEnd": { "type": "string", "maxLength": 40 },
+        "numberBuilt": { "type": "string", "maxLength": 60 },
+        "generation": { "type": "string", "maxLength": 60 },
+        "engineType": { "type": "string", "maxLength": 80 },
+        "engineName": { "type": "string", "maxLength": 180 },
+        "crew": { "type": "string", "maxLength": 60 },
+        "passengers": { "type": "string", "maxLength": 60 },
+        "lengthM": { "type": "number" },
+        "heightM": { "type": "number" },
+        "wingspanM": { "type": "number" },
+        "emptyWeightKg": { "type": "number" },
+        "maxTakeoffWeightKg": { "type": "number" },
+        "maxSpeedKmh": { "type": "number" },
+        "cruiseSpeedKmh": { "type": "number" },
+        "rangeKm": { "type": "number" },
+        "serviceCeilingM": { "type": "number" },
+        "silhouetteType": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "imageCredit": { "type": "string", "maxLength": 180 },
+        "summaryEn": { "type": "string", "maxLength": 1500 },
+        "summaryAr": { "type": "string", "maxLength": 1500 },
+        "historyEn": { "type": "string", "maxLength": 3000 },
+        "historyAr": { "type": "string", "maxLength": 3000 },
+        "variants": { "type": "array" },
+        "operators": { "type": "array" },
+        "sourceRef": { "type": "string", "maxLength": 240 },
+        "sourceUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["published", "draft", "archived"] },
+        "lastUpdated": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "domain", "category", "nameEn", "nameAr", "manufacturerName", "countryCode", "firstFlightYear", "status", "createdAt", "updatedAt"]
+    },
+    "Manufacturer": {
+      "title": "Manufacturer",
+      "description": "Global civil or military aerospace manufacturer profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameAr": { "type": "string", "maxLength": 140 },
+        "sector": { "type": "string", "enum": ["civil", "military", "both"] },
+        "countryCode": { "type": "string", "maxLength": 10 },
+        "countryEn": { "type": "string", "maxLength": 80 },
+        "countryAr": { "type": "string", "maxLength": 80 },
+        "foundedYear": { "type": "number" },
+        "founders": { "type": "string", "maxLength": 240 },
+        "headquarters": { "type": "string", "maxLength": 180 },
+        "descriptionEn": { "type": "string", "maxLength": 2000 },
+        "descriptionAr": { "type": "string", "maxLength": 2000 },
+        "notableAircraft": { "type": "array" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "sector", "countryCode", "foundedYear", "status", "createdAt", "updatedAt"]
+    },
+    "Country": {
+      "title": "Country",
+      "description": "National aviation profile in the world atlas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 10 },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "nameAr": { "type": "string", "maxLength": 100 },
+        "regionEn": { "type": "string", "maxLength": 80 },
+        "regionAr": { "type": "string", "maxLength": 80 },
+        "aviationHistoryEn": { "type": "string", "maxLength": 2000 },
+        "aviationHistoryAr": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "nameEn", "nameAr", "status", "createdAt", "updatedAt"]
+    },
+    "HistoricalEvent": {
+      "title": "HistoricalEvent",
+      "description": "Aviation history timeline event between 1900 and 2026.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "year": { "type": "number" },
+        "eraId": { "type": "string", "maxLength": 60 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "titleAr": { "type": "string", "maxLength": 180 },
+        "descriptionEn": { "type": "string", "maxLength": 2000 },
+        "descriptionAr": { "type": "string", "maxLength": 2000 },
+        "pioneers": { "type": "string", "maxLength": 200 },
+        "countryEn": { "type": "string", "maxLength": 80 },
+        "countryAr": { "type": "string", "maxLength": 80 },
+        "sourceRef": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "year", "eraId", "titleEn", "titleAr", "status", "createdAt", "updatedAt"]
+    },
+    "EngineeringDiagram": {
+      "title": "EngineeringDiagram",
+      "description": "Educational aerospace engineering plate or schematic entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plateCode": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 80 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "titleAr": { "type": "string", "maxLength": 180 },
+        "descriptionEn": { "type": "string", "maxLength": 2000 },
+        "descriptionAr": { "type": "string", "maxLength": 2000 },
+        "diagramType": { "type": "string", "maxLength": 40 },
+        "sourceRef": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "plateCode", "category", "titleEn", "titleAr", "status", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Licensed archival photo, blueprint plate, or documentary video metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaType": { "type": "string", "enum": ["photo", "video", "blueprint"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "titleAr": { "type": "string", "maxLength": 180 },
+        "url": { "type": "string", "maxLength": 400 },
+        "credit": { "type": "string", "maxLength": 200 },
+        "license": { "type": "string", "maxLength": 140 },
+        "year": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mediaType", "titleEn", "titleAr", "url", "license", "status", "createdAt", "updatedAt"]
+    },
+    "Reference": {
+      "title": "Reference",
+      "description": "Authoritative scientific or museum citation source.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 180 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 400 },
+        "notesEn": { "type": "string", "maxLength": 600 },
+        "notesAr": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "organization", "url", "status", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Contributor submission awaiting administrator review before publication.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityType": { "type": "string", "enum": ["aircraft", "manufacturer", "event", "correction"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "sourceUrl": { "type": "string", "maxLength": 400 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "reviewStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "entityType", "title", "notes", "authorId", "reviewStatus", "createdAt", "updatedAt"]
+    },
+    "TranslationOverride": {
+      "title": "TranslationOverride",
+      "description": "Admin-managed bilingual UI label override.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "key": { "type": "string", "maxLength": 120 },
+        "valueAr": { "type": "string", "maxLength": 600 },
+        "valueEn": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "key", "valueAr", "valueEn", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated member profile isolated from public access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["member", "editor", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership sentinel document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/aircraft/{aircraftId}": {
+      "schema": { "$ref": "#/entities/Aircraft" },
+      "description": "Public aviation museum aircraft catalog (published docs readable publicly; CRUD restricted to admins)."
+    },
+    "/manufacturers/{manufacturerId}": {
+      "schema": { "$ref": "#/entities/Manufacturer" },
+      "description": "Global aircraft manufacturers directory."
+    },
+    "/countries/{countryId}": {
+      "schema": { "$ref": "#/entities/Country" },
+      "description": "World aviation atlas country profiles."
+    },
+    "/historicalEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/HistoricalEvent" },
+      "description": "Timeline historical events from 1900 to 2026."
+    },
+    "/engineeringDiagrams/{diagramId}": {
+      "schema": { "$ref": "#/entities/EngineeringDiagram" },
+      "description": "Educational aerospace diagrams and schematic plates."
+    },
+    "/mediaItems/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Licensed archival photo, blueprint, and documentary metadata."
+    },
+    "/references/{referenceId}": {
+      "schema": { "$ref": "#/entities/Reference" },
+      "description": "Authoritative scientific and museum source citations."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Member-submitted corrections and new records pending admin review."
+    },
+    "/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationOverride" },
+      "description": "Admin-managed bilingual label overrides."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account metadata with strict owner/admin isolation."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator membership registry."
+    }
+  }
+}
