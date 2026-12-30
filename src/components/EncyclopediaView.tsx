@@ -10,6 +10,7 @@ import {
   type TaxonomyCategory,
 } from '../data/aircraftTaxonomies';
 import { AircraftSilhouette } from './AircraftSilhouette';
+import { MuseumPhoto } from './MuseumPhoto';
 
 interface CatalogProps {
   lang: Language;
@@ -519,18 +520,11 @@ export function EncyclopediaView({
                   className="text-start flex-1 flex flex-col cursor-pointer"
                 >
                   <div className="aspect-[16/9] w-full bg-[#071022] overflow-hidden border-b border-slate-400/10">
-                    {ac.imageUrl ? (
-                      <img
-                        src={ac.imageUrl}
-                        alt={ac.nameEn}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full blueprint-grid flex items-center justify-center p-5">
-                        <AircraftSilhouette type={ac.silhouetteType} view="side" className="w-full h-24" />
-                      </div>
-                    )}
+                    <MuseumPhoto
+                      src={ac.imageUrl}
+                      alt={ac.nameEn}
+                      fallbackSilhouette={ac.silhouetteType}
+                    />
                   </div>
 
                   <div className="p-5 space-y-2.5 flex-1">
@@ -695,19 +689,14 @@ export function AircraftDetailView({
         </div>
 
         <div className="lg:col-span-7 border border-slate-400/15 bg-[#080f1f] overflow-hidden flex flex-col">
-          {aircraft.imageUrl ? (
-            <img
+          <div className="flex-1 min-h-[300px] max-h-[500px] bg-[#071022] overflow-hidden">
+            <MuseumPhoto
               src={aircraft.imageUrl}
               alt={aircraft.nameEn}
-              referrerPolicy="no-referrer"
               className="w-full h-full min-h-[300px] object-cover"
+              fallbackSilhouette={aircraft.silhouetteType}
             />
-          ) : (
-            <div className="flex-1 min-h-[300px] blueprint-grid flex flex-col items-center justify-center p-8 gap-3">
-              <AircraftSilhouette type={aircraft.silhouetteType} view="side" className="w-full max-w-md h-40" />
-              <p className="text-xs text-slate-400 text-center max-w-md">{t.imageMissingNotice}</p>
-            </div>
-          )}
+          </div>
           {aircraft.imageCredit && (
             <div className="px-4 py-2 text-xs text-slate-400 border-t border-slate-400/15 bg-[#050914]">
               {aircraft.imageCredit}

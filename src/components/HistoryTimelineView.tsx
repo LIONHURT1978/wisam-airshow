@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { HistoricalEra, HistoricalEvent, Language } from '../types/museum';
 import { getText } from '../data/translations';
+import { ERA_PHOTOS } from '../data/verifiedPhotos';
+import { MuseumPhoto } from './MuseumPhoto';
 
 interface HistoryProps {
   lang: Language;
@@ -28,18 +30,17 @@ export function HistoryTimelineView({ lang, eras, events }: HistoryProps) {
 
       {/* 13 Curated Historical Eras */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-400/15 border border-slate-400/15">
-        {eras.map((era) => (
+        {eras.map((era) => {
+          const photo = ERA_PHOTOS[era.id] || era.imageUrl;
+          return (
           <article key={era.id} className="bg-[#080f1f] flex flex-col justify-between overflow-hidden">
-            {era.imageUrl && (
-              <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-400/10">
-                <img
-                  src={era.imageUrl}
-                  alt={era.titleEn}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
+            <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-400/10 bg-[#071022]">
+              <MuseumPhoto
+                src={photo}
+                alt={era.titleEn}
+                fallbackLabel={era.period}
+              />
+            </div>
             <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="text-xs font-mono-tech text-slate-400">
@@ -58,7 +59,8 @@ export function HistoryTimelineView({ lang, eras, events }: HistoryProps) {
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {/* Interactive Year-by-Year Timeline */}

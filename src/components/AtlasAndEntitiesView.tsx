@@ -17,7 +17,9 @@ import type {
 } from '../types/museum';
 import { getText } from '../data/translations';
 import { MUSEUM_ASSETS } from '../data/assets';
+import { ENGINE_PHOTOS, FUTURE_PHOTOS, INCIDENT_PHOTOS } from '../data/verifiedPhotos';
 import { EngineeringDiagramSvg } from './EngineeringDiagramSvg';
+import { MuseumPhoto } from './MuseumPhoto';
 
 export function AtlasHubView({
   lang,
@@ -298,22 +300,27 @@ export function EnginesView({ lang, engines }: { lang: Language; engines: Engine
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-400/15 border border-slate-400/15">
         {engines.map((eng) => (
-          <article key={eng.id} className="bg-[#080f1f] p-6 space-y-3 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="text-[11px] font-mono-tech text-slate-400">
-                {eng.year} · {eng.type} · {eng.country}
-              </div>
-              <h2 className="text-lg font-semibold text-white">{eng.name}</h2>
-              <div className="text-xs text-slate-300 font-mono-tech">
-                {eng.thrustOrPower} {eng.bypassRatio ? `· BPR ${eng.bypassRatio}` : ''}
-              </div>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                {lang === 'ar' ? eng.descriptionAr : eng.descriptionEn}
-              </p>
+          <article key={eng.id} className="bg-[#080f1f] flex flex-col justify-between overflow-hidden">
+            <div className="aspect-[16/10] w-full overflow-hidden border-b border-slate-400/10 bg-[#071022]">
+              <MuseumPhoto src={ENGINE_PHOTOS[eng.id]} alt={eng.name} fallbackLabel={eng.name} />
             </div>
-            <div className="pt-3 border-t border-slate-400/10 text-xs text-slate-400 space-y-1">
-              <div>{eng.manufacturer} · {eng.notableAircraft}</div>
-              <div className="font-mono-tech text-slate-500">{eng.sourceRef}</div>
+            <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="text-[11px] font-mono-tech text-slate-400">
+                  {eng.year} · {eng.type} · {eng.country}
+                </div>
+                <h2 className="text-lg font-semibold text-white">{eng.name}</h2>
+                <div className="text-xs text-slate-300 font-mono-tech">
+                  {eng.thrustOrPower} {eng.bypassRatio ? `· BPR ${eng.bypassRatio}` : ''}
+                </div>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  {lang === 'ar' ? eng.descriptionAr : eng.descriptionEn}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-slate-400/10 text-xs text-slate-400 space-y-1">
+                <div>{eng.manufacturer} · {eng.notableAircraft}</div>
+                <div className="font-mono-tech text-slate-500">{eng.sourceRef}</div>
+              </div>
             </div>
           </article>
         ))}
@@ -334,11 +341,16 @@ export function IncidentsView({ lang, incidents }: { lang: Language; incidents: 
       </div>
       <div className="divide-y divide-slate-400/15 border border-slate-400/15 bg-[#080f1f]">
         {incidents.map((inc) => (
-          <article key={inc.id} className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-3 space-y-1">
-              <div className="font-mono-tech text-lg text-white tabular-nums">{inc.date}</div>
-              <div className="text-xs text-slate-400">{inc.aircraft}</div>
-              <div className="text-xs font-mono-tech text-slate-500">{inc.agency}</div>
+          <article key={inc.id} className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-3 space-y-3">
+              <div className="aspect-[16/10] w-full overflow-hidden border border-slate-400/15 bg-[#071022]">
+                <MuseumPhoto src={INCIDENT_PHOTOS[inc.id]} alt={inc.aircraft} fallbackLabel={inc.aircraft} />
+              </div>
+              <div className="space-y-0.5">
+                <div className="font-mono-tech text-base text-white tabular-nums">{inc.date}</div>
+                <div className="text-xs text-slate-400">{inc.aircraft}</div>
+                <div className="text-xs font-mono-tech text-slate-500">{inc.agency}</div>
+              </div>
             </div>
             <div className="lg:col-span-9 space-y-3">
               <h2 className="text-lg font-semibold text-white">
@@ -424,19 +436,26 @@ export function FutureAviationView({ lang, concepts }: { lang: Language; concept
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {concepts.map((c) => (
-          <article key={c.id} className="border border-slate-400/15 bg-[#080f1f] p-6 space-y-3">
-            <div className="text-[11px] font-mono-tech text-slate-400">
-              {c.targetYear} · {c.propulsion} · {lang === 'ar' ? c.statusLabelAr : c.statusLabelEn}
+          <article key={c.id} className="border border-slate-400/15 bg-[#080f1f] overflow-hidden flex flex-col">
+            <div className="aspect-[16/9] w-full overflow-hidden border-b border-slate-400/15 bg-[#071022]">
+              <MuseumPhoto src={FUTURE_PHOTOS[c.id]} alt={c.name} fallbackLabel={c.name} />
             </div>
-            <h2 className="text-xl font-semibold text-white">{c.name}</h2>
-            <div className="text-xs text-slate-400">
-              {c.organization} · {c.country} · {c.speedDesc} {c.rangeKm ? `· ${c.rangeKm.toLocaleString()} km` : ''}
-            </div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              {lang === 'ar' ? c.summaryAr : c.summaryEn}
-            </p>
-            <div className="text-xs font-mono-tech text-slate-500 pt-2 border-t border-slate-400/10">
-              {c.sourceRef}
+            <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+              <div className="space-y-2.5">
+                <div className="text-[11px] font-mono-tech text-slate-400">
+                  {c.targetYear} · {c.propulsion} · {lang === 'ar' ? c.statusLabelAr : c.statusLabelEn}
+                </div>
+                <h2 className="text-xl font-semibold text-white">{c.name}</h2>
+                <div className="text-xs text-slate-400">
+                  {c.organization} · {c.country} · {c.speedDesc} {c.rangeKm ? `· ${c.rangeKm.toLocaleString()} km` : ''}
+                </div>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  {lang === 'ar' ? c.summaryAr : c.summaryEn}
+                </p>
+              </div>
+              <div className="text-xs font-mono-tech text-slate-500 pt-3 border-t border-slate-400/10">
+                {c.sourceRef}
+              </div>
             </div>
           </article>
         ))}

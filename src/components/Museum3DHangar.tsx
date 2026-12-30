@@ -758,7 +758,7 @@ export function Museum3DHangar({
       </div>
 
       {/* Main unobstructed 3D viewport */}
-      <div className="relative w-full h-[64vh] min-h-[460px] max-h-[680px] border border-slate-400/20 bg-[#050914] overflow-hidden">
+      <div className="keep-dark relative w-full h-[64vh] min-h-[460px] max-h-[680px] border border-slate-400/20 bg-[#050914] overflow-hidden">
         {/* Isolated WebGL mount container */}
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 

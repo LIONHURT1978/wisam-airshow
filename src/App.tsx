@@ -15,6 +15,7 @@ import {
   REFERENCES_DATA,
 } from './data/engineeringAndWings';
 import { FLIGHT_SCHOOLS } from './data/flightSchools';
+import { AIRCRAFT_PHOTOS } from './data/verifiedPhotos';
 import {
   auth,
   BOOTSTRAP_ADMIN_EMAIL,
@@ -47,6 +48,10 @@ function MuseumApp() {
     const saved = localStorage.getItem('wam-lang');
     return saved === 'en' ? 'en' : 'ar';
   });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('wam-theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
   const [route, setRoute] = useState<ActiveRoute>('home');
   const [selectedAircraftId, setSelectedAircraftId] = useState<string>('concorde');
   const [encSearch, setEncSearch] = useState('');
@@ -61,7 +66,7 @@ function MuseumApp() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [cloudAircraft, setCloudAircraft] = useState<Aircraft[]>([]);
 
-  // Apply RTL/LTR and SEO title dynamically
+  // Apply RTL/LTR, theme, and SEO title dynamically
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -71,6 +76,12 @@ function MuseumApp() {
         ? 'WISAM AVIATION MUSEUM — موسوعة وسام العالمية للطيران'
         : 'WISAM AVIATION MUSEUM — Global Aviation Encyclopedia';
   }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('wam-theme', theme);
+  }, [theme]);
 
   // Startup connection check + Auth readiness gate
   useEffect(() => {
@@ -118,14 +129,28 @@ function MuseumApp() {
     }
   }, [authReady, isAdmin, refreshCloudCatalog]);
 
-  // Merge cloud Firestore records over baseline curated encyclopedia
+  // Merge cloud Firestore records & verified Wikimedia Commons photos over baseline catalog
   const mergedAircraft = useMemo(() => {
     const map = new Map<string, Aircraft>();
-    AIRCRAFT_CATALOG.forEach((a) => map.set(a.id, a));
+    AIRCRAFT_CATALOG.forEach((a) => {
+      const verifiedUrl = AIRCRAFT_PHOTOS[a.id];
+      map.set(a.id, {
+        ...a,
+        imageUrl: verifiedUrl || a.imageUrl,
+        imageCredit: verifiedUrl
+          ? (a.imageCredit || 'Wikimedia Commons / Wikipedia (Educational Reference)')
+          : a.imageCredit,
+      });
+    });
     cloudAircraft.forEach((c) => {
       const base = map.get(c.id);
       if (base) {
-        map.set(c.id, { ...base, ...c, isCloudSynced: true });
+        map.set(c.id, {
+          ...base,
+          ...c,
+          imageUrl: c.imageUrl || base.imageUrl,
+          isCloudSynced: true,
+        });
       } else {
         map.set(c.id, {
           ...c,
@@ -144,6 +169,7 @@ function MuseumApp() {
           rangeKm: Number(c.rangeKm) || 0,
           serviceCeilingM: Number(c.serviceCeilingM) || 0,
           silhouetteType: c.silhouetteType || 'airliner',
+          imageUrl: c.imageUrl || AIRCRAFT_PHOTOS[c.id],
           summaryEn: c.summaryEn || '',
           summaryAr: c.summaryAr || '',
           historyEn: c.historyEn || c.summaryEn || '',
@@ -185,9 +211,11 @@ function MuseumApp() {
     <div className="min-h-screen flex flex-col bg-[#050914] text-[#F1F5F9]">
       <MuseumHeader
         lang={lang}
+        theme={theme}
         route={route}
         onNavigate={navigate}
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
       <main className="flex-1">

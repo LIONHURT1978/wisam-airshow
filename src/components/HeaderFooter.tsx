@@ -1,14 +1,24 @@
+import { Moon, Sun } from 'lucide-react';
 import type { ActiveRoute, Language } from '../types/museum';
 import { getText } from '../data/translations';
 
 interface HeaderProps {
   lang: Language;
+  theme: 'light' | 'dark';
   route: ActiveRoute;
   onNavigate: (route: ActiveRoute) => void;
   onToggleLang: () => void;
+  onToggleTheme: () => void;
 }
 
-export function MuseumHeader({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
+export function MuseumHeader({
+  lang,
+  theme,
+  route,
+  onNavigate,
+  onToggleLang,
+  onToggleTheme,
+}: HeaderProps) {
   const t = getText(lang);
 
   const navItems: { id: ActiveRoute; label: string }[] = [
@@ -63,15 +73,30 @@ export function MuseumHeader({ lang, route, onNavigate, onToggleLang }: HeaderPr
           })}
         </nav>
 
-        {/* Zone 3: Single primary action (Language switcher visible across all pages) */}
-        <button
-          type="button"
-          onClick={onToggleLang}
-          className="px-4 py-2 text-xs font-medium border border-slate-400/30 text-slate-100 hover:bg-slate-100 hover:text-[#050914] whitespace-nowrap shrink-0 museum-transition cursor-pointer"
-          aria-label="Toggle language"
-        >
-          {t.switchLang}
-        </button>
+        {/* Zone 3: Theme & Language switchers */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="h-9 px-3 text-xs font-medium border border-slate-400/30 text-slate-100 hover:bg-slate-100 hover:text-[#050914] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 museum-transition cursor-pointer"
+            aria-label={lang === 'ar' ? 'تبديل الوضع اللوني' : 'Toggle theme'}
+            title={theme === 'light' ? (lang === 'ar' ? 'التبديل للوضع الداكن' : 'Switch to dark navy mode') : (lang === 'ar' ? 'التبديل للوضع الفاتح' : 'Switch to light gallery mode')}
+          >
+            {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">
+              {theme === 'light' ? (lang === 'ar' ? 'داكن' : 'Dark') : (lang === 'ar' ? 'فاتح' : 'Light')}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLang}
+            className="h-9 px-3.5 text-xs font-medium border border-slate-400/30 text-slate-100 hover:bg-slate-100 hover:text-[#050914] whitespace-nowrap shrink-0 museum-transition cursor-pointer"
+            aria-label="Toggle language"
+          >
+            {t.switchLang}
+          </button>
+        </div>
       </div>
 
       {/* Mobile concise nav rail */}

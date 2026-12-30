@@ -3,15 +3,27 @@
 
 @layer base {
   :root {
-    --museum-bg: #050914;
-    --museum-surface: #0a1224;
-    --museum-surface-raised: #0f1a33;
-    --museum-border: rgba(148, 163, 184, 0.16);
-    --museum-border-strong: rgba(203, 213, 225, 0.28);
+    --museum-bg: #081326;
+    --museum-surface: #0e1c36;
+    --museum-surface-raised: #142647;
+    --museum-border: rgba(148, 163, 184, 0.22);
+    --museum-border-strong: rgba(203, 213, 225, 0.34);
     --museum-text: #f1f5f9;
-    --museum-text-muted: #94a3b8;
+    --museum-text-muted: #9fb0c7;
     --museum-silver: #cbd5e1;
     --museum-accent: #3b82f6;
+  }
+
+  :root[data-theme="light"] {
+    --museum-bg: #f3f6fb;
+    --museum-surface: #ffffff;
+    --museum-surface-raised: #e8eef7;
+    --museum-border: rgba(15, 23, 42, 0.14);
+    --museum-border-strong: rgba(15, 23, 42, 0.28);
+    --museum-text: #0b1c38;
+    --museum-text-muted: #475569;
+    --museum-silver: #334155;
+    --museum-accent: #1d4ed8;
   }
 
   html {
@@ -51,10 +63,10 @@
 }
 
 .blueprint-grid {
-  background-color: #071329;
+  background-color: #0b1b38;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -71,4 +83,200 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Deep aerospace navy elevation in Dark mode (avoids flat pitch black) */
+:root[data-theme="dark"] .bg-\[\#050914\],
+:root[data-theme="dark"] .bg-\[\#050914\]\/95 {
+  background-color: #081326;
+}
+:root[data-theme="dark"] .bg-\[\#040711\] {
+  background-color: #060f20;
+}
+:root[data-theme="dark"] .bg-\[\#080f1f\],
+:root[data-theme="dark"] .bg-\[\#091224\],
+:root[data-theme="dark"] .bg-\[\#0a1224\] {
+  background-color: #0e1c36;
+}
+:root[data-theme="dark"] .bg-\[\#071022\],
+:root[data-theme="dark"] .bg-\[\#071329\] {
+  background-color: #0b1830;
+}
+:root[data-theme="dark"] .hover\:bg-\[\#0d1930\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#0e1b35\]:hover,
+:root[data-theme="dark"] .hover\:bg-\[\#0c162c\]:hover {
+  background-color: #15284c;
+}
+
+/* Gallery White & Deep Navy Museum Light Theme */
+:root[data-theme="light"] body {
+  background-color: #f3f6fb;
+  color: #0b1c38;
+}
+
+:root[data-theme="light"] .bg-\[\#050914\],
+:root[data-theme="light"] .bg-\[\#050914\]\/95 {
+  background-color: #f3f6fb;
+}
+
+:root[data-theme="light"] header.bg-\[\#050914\]\/95 {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+}
+
+:root[data-theme="light"] .bg-\[\#040711\] {
+  background-color: #e6ecf5;
+}
+
+:root[data-theme="light"] .bg-\[\#080f1f\],
+:root[data-theme="light"] .bg-\[\#091224\],
+:root[data-theme="light"] .bg-\[\#0a1224\],
+:root[data-theme="light"] .bg-\[\#070d1d\]\/95 {
+  background-color: #ffffff;
+}
+
+:root[data-theme="light"] .bg-\[\#071022\],
+:root[data-theme="light"] .bg-\[\#071329\],
+:root[data-theme="light"] .bg-\[\#0c162c\] {
+  background-color: #e9eff7;
+}
+
+:root[data-theme="light"] .bg-\[\#102040\],
+:root[data-theme="light"] .bg-\[\#0e1b35\] {
+  background-color: #dbeafe;
+}
+
+:root[data-theme="light"] .hover\:bg-\[\#0d1930\]:hover,
+:root[data-theme="light"] .hover\:bg-\[\#0e1b35\]:hover,
+:root[data-theme="light"] .hover\:bg-\[\#0c162c\]:hover,
+:root[data-theme="light"] .hover\:bg-slate-800:hover,
+:root[data-theme="light"] .hover\:bg-slate-800\/70:hover {
+  background-color: #edf2fa;
+}
+
+:root[data-theme="light"] .bg-slate-100 {
+  background-color: #0b1c38;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .hover\:bg-white:hover {
+  background-color: #16305c;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .bg-slate-400\/15 {
+  background-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .border-slate-400\/15,
+:root[data-theme="light"] .border-slate-400\/10,
+:root[data-theme="light"] .border-slate-400\/20,
+:root[data-theme="light"] .border-slate-400\/25,
+:root[data-theme="light"] .border-slate-400\/30,
+:root[data-theme="light"] .border-slate-300\/35,
+:root[data-theme="light"] .border-slate-300\/40,
+:root[data-theme="light"] .divide-slate-400\/10 > :not([hidden]) ~ :not([hidden]),
+:root[data-theme="light"] .divide-slate-400\/15 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .outline-slate-200 {
+  outline-color: #1d4ed8;
+}
+
+:root[data-theme="light"] .bg-slate-200 {
+  background-color: #0b1c38;
+}
+
+:root[data-theme="light"] .text-white,
+:root[data-theme="light"] .text-\[\#F1F5F9\],
+:root[data-theme="light"] .text-slate-100 {
+  color: #0b1c38;
+}
+
+:root[data-theme="light"] .bg-slate-100.text-\[\#050914\],
+:root[data-theme="light"] .bg-blue-600.text-white {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .hover\:text-white:hover {
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .text-slate-200,
+:root[data-theme="light"] .text-slate-300 {
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .text-slate-400 {
+  color: #475569;
+}
+
+:root[data-theme="light"] .text-slate-500 {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .text-blue-400 {
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .hover\:text-blue-300:hover {
+  color: #1e40af;
+}
+
+:root[data-theme="light"] .placeholder\:text-slate-400::placeholder,
+:root[data-theme="light"] .placeholder\:text-slate-500::placeholder {
+  color: #64748b;
+}
+
+:root[data-theme="light"] select,
+:root[data-theme="light"] input[type="text"],
+:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] textarea {
+  background-color: #ffffff;
+  color: #0b1c38;
+}
+
+/* Preserve crisp dark contrast over photographic hero overlays, blueprint plates & WebGL hangar */
+:root[data-theme="light"] .keep-dark .text-white,
+:root[data-theme="light"] .keep-dark .text-slate-100,
+:root[data-theme="light"] .keep-dark .text-slate-200 {
+  color: #ffffff;
+}
+:root[data-theme="light"] .keep-dark .text-slate-300 {
+  color: #e2e8f0;
+}
+:root[data-theme="light"] .keep-dark .text-slate-400 {
+  color: #cbd5e1;
+}
+:root[data-theme="light"] .keep-dark .border-slate-300\/40,
+:root[data-theme="light"] .keep-dark .border-slate-400\/30 {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+:root[data-theme="light"] .keep-dark .bg-slate-100 {
+  background-color: #f8fafc;
+  color: #081326;
+}
+:root[data-theme="light"] .keep-dark .bg-\[\#070d1d\]\/95 {
+  background-color: rgba(8, 19, 38, 0.9);
+  color: #ffffff;
+}
+:root[data-theme="light"] .keep-dark input {
+  background-color: rgba(8, 19, 38, 0.88);
+  color: #ffffff;
+}
+:root[data-theme="light"] .keep-dark input::placeholder {
+  color: #94a3b8;
+}
+:root[data-theme="light"] .keep-dark .hover\:text-white:hover {
+  color: #ffffff;
+}
+:root[data-theme="light"] .keep-dark .hover\:bg-slate-800\/70:hover {
+  background-color: rgba(15, 23, 42, 0.65);
+}
+:root[data-theme="light"] .blueprint-grid {
+  background-color: #0d1f42;
+}
+:root[data-theme="light"] .blueprint-grid .text-slate-400 {
+  color: #cbd5e1;
 }

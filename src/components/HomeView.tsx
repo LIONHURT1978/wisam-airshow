@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import type { ActiveRoute, Aircraft, HistoricalEvent, Language, Manufacturer } from '../types/museum';
 import { getText } from '../data/translations';
 import { MUSEUM_ASSETS } from '../data/assets';
-import { AircraftSilhouette } from './AircraftSilhouette';
+import { MuseumPhoto } from './MuseumPhoto';
 
 interface HomeViewProps {
   lang: Language;
@@ -59,7 +59,7 @@ export function HomeView({
   return (
     <div className="space-y-20">
       {/* 1. Panoramic Museum Hero */}
-      <section className="relative w-full min-h-[78vh] flex items-end overflow-hidden border-b border-slate-400/15">
+      <section className="keep-dark relative w-full min-h-[78vh] flex items-end overflow-hidden border-b border-slate-400/15">
         <img
           src={MUSEUM_ASSETS.heroPanorama}
           alt="WISAM Aviation Museum main exhibition pavilion"
@@ -323,8 +323,12 @@ export function HomeView({
                 <div className="text-[11px] font-mono-tech text-slate-400">
                   {ac.accessionNumber} · {ac.firstFlightYear}
                 </div>
-                <div className="h-24 flex items-center justify-center blueprint-grid border border-slate-700/30 px-2">
-                  <AircraftSilhouette type={ac.silhouetteType} view="side" className="w-full h-16" />
+                <div className="aspect-[16/10] w-full overflow-hidden border border-slate-400/15 bg-[#071022]">
+                  <MuseumPhoto
+                    src={ac.imageUrl}
+                    alt={ac.nameEn}
+                    fallbackSilhouette={ac.silhouetteType}
+                  />
                 </div>
                 <h3 className="text-base font-semibold text-white">
                   {lang === 'ar' ? ac.nameAr : ac.nameEn}
@@ -365,18 +369,12 @@ export function HomeView({
               className="group text-start border border-slate-400/15 bg-[#080f1f] hover:border-slate-300/35 museum-transition overflow-hidden flex flex-col cursor-pointer"
             >
               <div className="aspect-[16/10] w-full overflow-hidden bg-[#0a1224] relative">
-                {ac.imageUrl ? (
-                  <img
-                    src={ac.imageUrl}
-                    alt={ac.nameEn}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] museum-transition"
-                  />
-                ) : (
-                  <div className="w-full h-full blueprint-grid flex items-center justify-center p-6">
-                    <AircraftSilhouette type={ac.silhouetteType} view="side" className="w-full h-24" />
-                  </div>
-                )}
+                <MuseumPhoto
+                  src={ac.imageUrl}
+                  alt={ac.nameEn}
+                  className="w-full h-full object-cover group-hover:scale-[1.03] museum-transition"
+                  fallbackSilhouette={ac.silhouetteType}
+                />
               </div>
               <div className="p-5 space-y-2">
                 <div className="text-xs font-mono-tech text-slate-400">
@@ -399,7 +397,7 @@ export function HomeView({
         <button
           type="button"
           onClick={() => onNavigate('atlas')}
-          className="lg:col-span-7 relative min-h-[360px] border border-slate-400/20 overflow-hidden group text-start flex items-end cursor-pointer"
+          className="keep-dark lg:col-span-7 relative min-h-[360px] border border-slate-400/20 overflow-hidden group text-start flex items-end cursor-pointer"
         >
           <img
             src={MUSEUM_ASSETS.engineeringBlueprint}
